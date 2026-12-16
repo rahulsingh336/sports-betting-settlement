@@ -1,0 +1,50 @@
+# Build outputs and test reports
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+surefire-reports/
+failsafe-reports/
+
+# IDE and local workspace
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+/AGENTS.md
+
+# Local runtime data
+logs/
+rocketmq-debug-logs/
+*.log
+*.log.*
+*.pid
+*.mv.db
+*.trace.db
+*.lock.db
+*.h2.db
+*.temp.db
+*.hprof
+hs_err_pid*
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Temporary and OS files
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
