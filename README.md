@@ -6,7 +6,9 @@ The REST API publishes a final event outcome to Kafka. The event consumer finds 
 
 ## Quick start
 
-Use Windows PowerShell with JDK 21, Maven and Docker Desktop running Linux containers. See [prerequisites](#prerequisites) for installation and configuration. No IDE, local broker installation or separate database server is required.
+> **Use Windows PowerShell, not Windows Command Prompt (CMD).** After cloning or extracting the project, run commands from the project root containing `pom.xml` and `start.ps1`. Only the alternatives labeled **CMD** are for Command Prompt.
+
+Use JDK 21, Maven and Docker Desktop running Linux containers. See [prerequisites](#prerequisites) for installation and configuration. No IDE, local broker installation or separate database server is required.
 
 ### 1. Get the project
 
@@ -18,8 +20,6 @@ Set-Location sports-betting-settlement
 Get-Location
 Get-ChildItem
 ```
-
-Run all remaining commands from the root containing `pom.xml`, `docker-compose.yml` and `start.ps1`.
 
 ### 2. Check the environment
 
@@ -48,12 +48,18 @@ betting-event-consumer/target/betting-event-consumer-1.0.0-SNAPSHOT.jar
 betting-settlement-consumer/target/betting-settlement-consumer-1.0.0-SNAPSHOT.jar
 ```
 
-### 4. Start the stack
+### 4. Start the stack in Windows PowerShell
 
 If you have run this demo before, check [how to use a fresh database](#fresh-demonstration) first. A normal restart preserves results.
 
 ```powershell
 .\start.ps1
+```
+
+**CMD alternative**
+
+```cmd
+powershell.exe -File .\start.ps1
 ```
 
 The script checks for Java, Docker, the JARs and active PIDs. It starts or reuses the Compose containers, waits for Kafka administration and RocketMQ broker registration, and provisions `event-outcomes`, `event-outcomes.DLT` and `bet-settlements`. No manual topic setup is needed. Docker may need to download images on the first run.
@@ -131,10 +137,16 @@ Get-Content .\logs\betting-event-consumer.log -Tail 50 -Wait
 
 The corresponding stderr files are `betting-api-error.log`, `betting-event-consumer-error.log` and `betting-settlement-consumer-error.log` in `logs\`.
 
-### 9. Stop and restart
+### 9. Stop and restart in Windows PowerShell
 
 ```powershell
 .\stop.ps1
+```
+
+**CMD alternative**
+
+```cmd
+powershell.exe -File .\stop.ps1
 ```
 
 The script checks each recorded PID against the Java JAR command line, then stops the API, event consumer and settlement consumer in that order. Windows `Stop-Process` can interrupt work and does not guarantee graceful shutdown. `docker compose stop` retains containers. Database files and logs remain available. The next launch replaces application logs.
@@ -422,7 +434,8 @@ Get-Content .\logs\*-error.log -Tail 50
 | Docker or Compose missing | Install Docker Desktop and verify `docker compose version`. |
 | Daemon unavailable or image pull fails | Start Docker Desktop, check `docker info`, Linux container mode, internet and registry access. |
 | Port occupied | [Identify its owner](#required-host-ports) before taking action. |
-| Missing JAR or blocked script | Run `mvn clean install` or review [PowerShell policy](#powershell-and-git). |
+| Missing JAR | Run `mvn clean install`. |
+| Execution policy blocks a script | In Windows PowerShell, check `Get-ExecutionPolicy -List`. If permitted, use the [session-only setting](#powershell-and-git) and run the script in that same window. |
 | Kafka or RocketMQ timeout | Check Compose status and the corresponding container logs above. For RocketMQ inspect both NameServer and broker. |
 | Topic creation fails | Check broker readiness, [Compose](docker-compose.yml), [broker settings](rocketmq/broker.conf) and [topic counts](RELIABILITY.md#inspection-commands). |
 | Startup fails or duplicate start rejected | Inspect [application logs](#8-inspect-application-logs) and stderr. For a partial or existing project stack run `.\stop.ps1`, resolve the cause, then run `.\start.ps1`. If a PID mismatches, inspect it manually. |
